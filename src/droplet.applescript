@@ -76,8 +76,19 @@ on printOne(p)
 			return
 		end try
 	end if
+	-- bg_print.sh holds this lock while a job prints; if it's taken, this job will wait its turn.
+	set busy to false
+	try
+		do shell script "/usr/bin/lockf -k -t 0 \"$HOME/Library/Logs/MEEMOPrint.lock\" /usr/bin/true"
+	on error
+		set busy to true
+	end try
 	do shell script S & "bg_print.sh " & quoted form of p & " " & quoted form of spec & " > /dev/null 2>&1 &"
-	display notification L(n & "장 인쇄 시작 (한 장에 약 1분)", "Printing " & n & " sheet(s), about a minute each") with title T
+	if busy then
+		display notification L("지금 인쇄가 끝나면 이어서 " & n & "장을 인쇄해요", "Queued: " & n & " sheet(s) will print after the current job") with title T
+	else
+		display notification L(n & "장 인쇄 시작 (한 장에 약 1분)", "Printing " & n & " sheet(s), about a minute each") with title T
+	end if
 end printOne
 
 -- Exit codes come from print_pdf.sh: 3 = driver missing, 4 = Rosetta missing.
