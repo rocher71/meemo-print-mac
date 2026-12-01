@@ -85,9 +85,9 @@ on printOne(p)
 	end try
 	do shell script S & "bg_print.sh " & quoted form of p & " " & quoted form of spec & " > /dev/null 2>&1 &"
 	if busy then
-		display notification L("지금 인쇄가 끝나면 이어서 " & n & "장을 인쇄해요", "Queued: " & n & " sheet(s) will print after the current job") with title T
+		my tell_(L("지금 인쇄가 끝나면 이어서 " & n & "장을 인쇄해요", "Queued: " & n & " sheet(s) will print after the current job"))
 	else
-		display notification L(n & "장 인쇄 시작 (한 장에 약 1분)", "Printing " & n & " sheet(s), about a minute each") with title T
+		my tell_(L(n & "장 인쇄 시작 (한 장에 약 1분)", "Printing " & n & " sheet(s), about a minute each"))
 	end if
 end printOne
 
@@ -110,3 +110,9 @@ on explain(errMsg, errNum)
 		display dialog errMsg buttons {"OK"} default button 1 with title T
 	end if
 end explain
+
+-- A short dialog that closes by itself. Notifications from an app that quits right away often never show:
+-- macOS has no chance to ask the user for permission to show them.
+on tell_(msg)
+	display dialog msg buttons {"OK"} default button 1 with title T giving up after 5
+end tell_
